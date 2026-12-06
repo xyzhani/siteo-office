@@ -6,9 +6,7 @@ Type one line, like `dentists in Galway`. The team finds local businesses with w
 
 ![Live clip: the 8 cats at work in the 3D office, Snow Bell walking a draft back to Knight](docs/img/office-live.gif)
 
-> **Live demo:** _coming soon_ (link placeholder) · Built by Hanan ([@xyzhani](https://x.com/xyzhani)) at [Siteo](https://siteostudio.com), with Claude Code · MIT licence
->
-> The hosted demo runs the real pipeline on fictional sample data and replays a recorded run of the real AI agents (live searches and AI calls are switched off there; PayPal **Sandbox** payments are real Sandbox calls). Run your own copy with your keys for real searches. It's on Render's free plan, so the first visit after a quiet spell can take 30–60 seconds while the office wakes up.
+> Built by Hanan ([@xyzhani](https://x.com/xyzhani)) at [Siteo](https://siteostudio.com), with Claude Code · MIT licence
 
 <sub>Every business, person and address you see in these images is fictional. The agents are replaying a recorded run of the real Claude agents. A longer clip: [docs/media/office-demo.mp4](docs/media/office-demo.mp4).</sub>
 
@@ -89,9 +87,8 @@ Dark by default, light with one click, and it works on a phone.
 
 | Way | Time | What you need |
 |---|---|---|
-| **1. Try the demo** | 1 click | Nothing. Open the live demo and press **Start the team**. It runs on clearly labelled **fictional** businesses and replays a recorded run of the real AI agents. |
-| **2. Deploy to Render** | ~3 min | A free Render account. [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/xyzhani/siteo-office) (see [deployment](docs/deployment.md)) |
-| **3. Run it locally** | ~2 min | Node 20.12+ |
+| **1. Deploy to Render** | ~3 min | A free Render account. [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/xyzhani/siteo-office) (see [deployment](docs/deployment.md)) |
+| **2. Run it locally** | ~2 min | Node 20.12+ |
 
 ```bash
 git clone https://github.com/xyzhani/siteo-office.git
