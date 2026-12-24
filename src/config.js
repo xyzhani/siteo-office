@@ -82,6 +82,12 @@ export const settings = {
     maxResults: num(env.MAX_BUSINESSES_PER_RUN, 12),
     contact: env.OSM_CONTACT || "",
   },
+  // Web research about each business (Exa). Optional: off unless EXA_API_KEY is set.
+  research: {
+    provider: (env.RESEARCH_PROVIDER || (env.EXA_API_KEY ? "exa" : "none")).toLowerCase(),
+    exaKey: env.EXA_API_KEY || "",
+    maxSources: num(env.RESEARCH_MAX_SOURCES, 5),
+  },
   audit: { pagespeedKey: env.PAGESPEED_API_KEY || "", usePagespeed: bool(env.USE_PAGESPEED, true), shortlist: num(env.SHORTLIST_SIZE, 3) },
   email: {
     provider: (env.EMAIL_PROVIDER || "test").toLowerCase(),
@@ -126,9 +132,10 @@ export function publicStatus() {
     // which keys are set (never the values)
     keys: {
       anthropic: !!settings.llm.anthropicKey, model: !!settings.llm.model, paypal: paypalReady, paypalEnv: settings.paypal.env, paypalWebhook: !!settings.paypal.webhookId,
-      google: !!settings.search.googleKey, apify: !!settings.search.apifyToken, pagespeed: !!settings.audit.pagespeedKey, smtp: !!settings.email.smtp.host, admin: !!settings.adminToken,
+      google: !!settings.search.googleKey, exa: !!settings.research.exaKey, apify: !!settings.search.apifyToken, pagespeed: !!settings.audit.pagespeedKey, smtp: !!settings.email.smtp.host, admin: !!settings.adminToken,
       agentToolkit: /^(1|true|yes)$/i.test(process.env.PAYPAL_AGENT_TOOLKIT || ""),
     },
+    research: demoMode ? "off in demo" : settings.research.provider === "exa" && settings.research.exaKey ? "exa" : "off",
     searchProvider: settings.search.provider, emailProvider: settings.email.provider, usdPerMTok: { input: settings.llm.usdPerMTokIn, output: settings.llm.usdPerMTokOut },
   };
 }

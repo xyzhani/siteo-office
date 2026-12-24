@@ -1,6 +1,6 @@
 {
   "name": "siteo-office",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An open-source AI web agency run by 8 cat agents in a live 3D office. Finds local businesses with weak websites, builds fact-checked concept sites, emails with human approval, and takes deposits and invoices with PayPal.",
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node --watch-path=src --watch-path=server.js server.js",
     "start": "node server.js",
-    "test": "node --test test/demo-flow.test.js",
+    "test": "node --test test/demo-flow.test.js test/research.test.js",
     "record-demo": "node scripts/record-demo.js"
   },
   "optionalDependencies": {
@@ -23,6 +23,8 @@
     "three.js",
     "web-agency",
     "claude",
+    "exa",
+    "web-research",
     "open-source"
   ],
   "homepage": "https://siteostudio.com",

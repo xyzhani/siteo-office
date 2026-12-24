@@ -25,7 +25,7 @@ A small web studio in a box. You give it a kind of business and a town; eight AI
 | Cat | Role | What it does |
 |---|---|---|
 | **Misso** | Lead Finder | Finds businesses of that type in that town that have a website (OpenStreetMap free by default; Google Places or Apify with your key). |
-| **Tom** | Site Auditor | Reads each site, runs Google PageSpeed (mobile), scores how weak it is, shortlists the weakest, extracts the real facts. |
+| **Tom** | Site Auditor | Reads each site, runs Google PageSpeed (mobile), scores how weak it is, shortlists the weakest, extracts the real facts. With an [Exa](https://exa.ai) key, also researches the business on the web and fills gaps with cited facts. |
 | **Knight** | Web Developer | Builds a one-page concept site **only from those facts**, using the niche pack's template. |
 | **Snow Bell** | Fact Checker | Checks every line against the facts and the niche rules. Sends it back to Knight (you see her walk the folder back), max 3 rounds, then it's set aside. |
 | **Sherlock** | SEO Expert | A short note on what the old site misses. |
@@ -42,6 +42,18 @@ Every business gets a project page: Tom's measured issues, the facts Knight may 
 ## The fact-check loop
 
 AI-written sales copy loves to invent things: "the best dentist in town", "5-star reviews", prices nobody quoted. Snow Bell checks every line twice: a strict rule check (forbidden phrases from the niche pack, and any number, email or link that isn't in the facts) and an AI check ("which fact proves this?"). Anything unsupported goes back to Knight with the reason, up to three rounds; a concept that still fails is set aside, never sent. In Siteo's own use, 71 of 199 drafts were sent back.
+
+## Web research with Exa
+
+A small business's own website often leaves things out: no address on the homepage, opening hours only on Google, services listed in a local directory. With `EXA_API_KEY` set, Tom uses [Exa](https://exa.ai) search to find other pages about the same business (directories, local news, association listings), skipping the business's own site.
+
+The rules stay strict:
+
+- Website facts always win. Exa only fills fields the site left empty.
+- A web fact is kept only if its exact words are on the page it cites, and it keeps that page's link. The project page shows a **source ↗** next to it.
+- Snow Bell checks Knight's copy against these facts like any other, so nothing uncited gets through.
+
+You can see it in the office too: Tom's cabin carries the Exa sign, and his speech bubble says what Exa found. It's off in demo mode and without a key ([providers](docs/providers.md#web-research)).
 
 ## What the business owner gets
 
@@ -113,7 +125,7 @@ It comes from real use. Running this approach for Siteo's own studio: **650 busi
 - A Siteo-style dashboard with a dark/light switch: Office, Overview, Approvals, Projects, Inbox, Money, **Salary** (AI cost per cat), Activity, Settings and Connections. The funnel goes concepts → approved → deposit paid → invoice sent → paid, sortable and filterable **Projects** and **Payments** tables (AG Grid) that update live as PayPal confirms payments, plus approvals, a test inbox and an activity feed.
 - A [Postman collection](postman/) for the API and the PayPal deposit / invoice / webhook flow.
 - **Make it yours:** rename and recolour the studio and the cats ([configuration](docs/configuration.md)), add your own niche ([niche packs](docs/niche-packs.md), dental and logistics included), and edit each agent's instructions in plain text ([teaching your agents](docs/teaching-agents.md)).
-- **Swap providers:** LLM, business search, email and payments are small adapters ([providers](docs/providers.md)).
+- **Swap providers:** LLM, business search, web research (Exa), email and payments are small adapters ([providers](docs/providers.md)).
 
 ## What you need
 
@@ -123,6 +135,7 @@ It comes from real use. Running this approach for Siteo's own studio: **650 busi
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | Real PayPal Sandbox deposits + invoices | Recommended | [developer.paypal.com](https://developer.paypal.com) → Apps & Credentials → Sandbox ([guide](docs/paypal.md)) |
 | `PAYPAL_WEBHOOK_ID` | Verifying PayPal webhooks | Optional (needs a public URL) | Your PayPal app → Webhooks |
 | `ANTHROPIC_API_KEY` + `CLAUDE_MODEL` | AI agents on real businesses (live mode) | For live mode | [console.anthropic.com](https://console.anthropic.com) |
+| `EXA_API_KEY` | Tom's web research: other pages about each business, cited facts | Optional | [dashboard.exa.ai](https://dashboard.exa.ai) |
 | `GOOGLE_PLACES_API_KEY` | Google Places search instead of OpenStreetMap | Optional | Google Cloud console |
 | `APIFY_TOKEN` | Apify Google Maps actor instead of OpenStreetMap | Optional | apify.com |
 | `PAGESPEED_API_KEY` | Higher PageSpeed quota | Optional | Google Cloud console |
@@ -141,7 +154,7 @@ Every setting is listed in [`.env.example`](.env.example) and [deployment](docs/
 - **A human approves every email.** Agents only draft.
 - Every email has an **unsubscribe line**, and "unsubscribe" replies are honoured automatically.
 - **Official APIs only** (OpenStreetMap, Google Places, Apify, PageSpeed, PayPal). No scraping of search results.
-- Concepts only use facts from the business's own website; Snow Bell blocks invented claims, reviews and prices.
+- Concepts only use facts from the business's own website (plus, with Exa, facts from other public pages, each kept only if its words are on the cited page, with the link); Snow Bell blocks invented claims, reviews and prices.
 - A per-run **AI cost cap**.
 - **You are responsible for following the email and privacy laws in your country** (for example CAN-SPAM, GDPR/PECR, CASL) before you contact anyone. Read [safety](docs/safety.md).
 
@@ -156,6 +169,7 @@ Every setting is listed in [`.env.example`](.env.example) and [deployment](docs/
 | **PayPal Agent Toolkit** (optional) | With `PAYPAL_AGENT_TOOLKIT=true`, the official toolkit runs Fluffy's `create_invoice` / `send_invoice` / `get_invoice` tools (live mode). |
 | **AG Grid Community** | The Projects and Payments tables (sorting, filtering, quick search, status cells, live updates). |
 | **three.js** (0.160.0) | The procedural 3D cat office. |
+| **Exa** (search API with highlights) | Tom's optional web research: other pages about each business, used to fill missing facts with a source link (`EXA_API_KEY`). |
 | **OpenStreetMap** (Nominatim + Overpass) | Default business search (Google Places or Apify optional). |
 | **Google PageSpeed Insights** | Tom's mobile speed check. |
 | **Render** | One-click hosting (`render.yaml`). |

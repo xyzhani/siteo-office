@@ -45,8 +45,9 @@ Every AI step has a stable key (agent + business + round), so a replay returns e
 - Runs **Google PageSpeed** (mobile performance) when reachable.
 - Adds up a **weakness score** (0–100, higher = weaker) using the niche's `audit.json` weights.
 - Extracts **facts** (the fields in `facts.json`): with AI, by reading the visible text with strict "copy exactly, null if missing" rules; without AI, with simple patterns (phone, email, hours lines, list items).
+- **Web research (optional, [Exa](https://exa.ai)):** with `EXA_API_KEY`, searches for other pages about the business (its own domain excluded) and fills only the facts the website left empty. Each web fact must appear word for word on the page it cites and keeps that link. See [providers](providers.md#web-research).
 - Shortlists the weakest sites (at least `shortlistMinScore`, with a public email), up to `SHORTLIST_SIZE` (default 3). Everyone else is marked **skipped** with a reason.
-- **Office:** a speech bubble per site with its score and main problem.
+- **Office:** a speech bubble per site with its score and main problem, and one when Exa finds other pages ("Exa found 3 other pages about …, +2 cited facts"). His cabin carries the Exa sign.
 
 ### 3. Knight · Web Developer (`src/agents/knight.js`)
 - Writes the concept's words (headline, subheadline, about, services, call to action) **only from Tom's facts**.

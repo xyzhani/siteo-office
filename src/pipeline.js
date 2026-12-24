@@ -80,7 +80,13 @@ async function execute(run) {
       try {
         const a = await tom.audit(run, niche, l);
         if (!a.ok) { setStatus(l, "skipped", { reason: a.reason }); office.say("auditor", `${l.name}: ${a.reason}`); continue; }
-        setStatus(l, "audited", { audit: { score: a.score, issues: a.issues, signals: a.signals, pagespeed: a.pagespeed }, facts: { ...a.facts, town: l.town }, email: a.facts.email || l.email });
+        setStatus(l, "audited", { audit: { score: a.score, issues: a.issues, signals: a.signals, pagespeed: a.pagespeed }, facts: { ...a.facts, town: l.town }, email: a.facts.email || l.email, web: a.web || null });
+        if (a.web?.sources?.length) {
+          const n = Object.keys(a.web.factSources || {}).length;
+          office.say("auditor", `Exa found ${a.web.sources.length} other page${a.web.sources.length > 1 ? "s" : ""} about ${l.name}${n ? `, +${n} cited fact${n > 1 ? "s" : ""}` : ""} 🔎`);
+          log("auditor", `${l.name}: Exa web research found ${a.web.sources.length} pages${n ? `; filled ${Object.keys(a.web.factSources).join(", ")} with a source link` : ""}`, { lead: l.id });
+          await pace(0.6);
+        }
         office.say("auditor", `${l.name}: ${a.score}/100 weak${a.issues[0] ? " · " + a.issues[0].label : ""}`);
         log("auditor", `${l.name}: weakness ${a.score}/100 (${a.issues.map((i) => i.label).join(", ") || "no issues"})`, { lead: l.id });
       } catch (e) { if (e instanceof llm.CostCapError) throw e; setStatus(l, "skipped", { reason: e.message.slice(0, 160) }); }

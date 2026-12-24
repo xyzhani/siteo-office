@@ -43,7 +43,7 @@ function serveFile(res, file) {
 // Light shape of a lead for the dashboard (no big HTML blobs)
 const leadView = (l) => ({ id: l.id, run: l.run, name: l.name, website: l.website, town: l.town, niche: l.niche, fictional: l.fictional, status: l.status, stage: pipeline.stage(l), reason: l.reason,
   score: l.audit?.score ?? null, issues: l.audit?.issues?.map((i) => i.label) ?? [], pagespeed: l.audit?.pagespeed?.score ?? null, email: l.facts?.email || l.email, facts: l.facts, copy: l.copy, checks: l.checks, rounds: l.rounds,
-  seo: l.seo?.points, deposit: l.deposit, invoice: l.invoice, intent: l.intent, hasConcept: !!l.conceptHtml, updated: l.updated });
+  seo: l.seo?.points, web: l.web || null, deposit: l.deposit, invoice: l.invoice, intent: l.intent, hasConcept: !!l.conceptHtml, updated: l.updated });
 
 function page(title, body) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>

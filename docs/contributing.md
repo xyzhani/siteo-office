@@ -32,7 +32,7 @@ src/config.js             .env + studio/team config + niche packs + agent instru
 src/pipeline.js           the state machine (runs, approvals, replies, deposits, invoices, follow-ups)
 src/office-state.js       what the 3D office polls (agent states, handoffs, events)
 src/agents/*.js           the 8 agents (writer.js is shared email writing)
-src/providers/            llm/, search/, email/, payments/ adapters
+src/providers/            llm/, search/, research/ (Exa), email/, payments/ adapters
 src/demo/businesses.js    fictional demo businesses and their "old websites"
 src/providers/llm/fake.js a fake LLM for tests (LLM_PROVIDER=fake)
 scripts/record-demo.js    records a real AI run for the demo (demo/recorded/)
@@ -49,6 +49,7 @@ docs/                     these docs
 - An inbound email adapter (IMAP or a provider's inbound webhook) so Scrapper reads replies automatically.
 - A Stripe payments adapter.
 - Another LLM adapter.
+- Use Exa web research in more places: Sherlock comparing the business with nearby competitors, or Misso finding businesses with Exa Websets.
 - Translations of the shipped packs and agent instructions.
 - Accessibility improvements in the dashboard.
 

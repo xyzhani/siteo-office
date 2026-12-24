@@ -588,6 +588,26 @@ function buildOffice(scene, CAB, BEDS) {
     const c = CAB[a.id], z = c.s > 0 ? -5.48 : 3.02;
     signPlane(signTex(a.name, a.role, { w: 384, h: 112, bg: "rgba(255,255,255,.92)", color: LOOK[a.id].accent, size: 44, subColor: "#596070" }), 1.2, 0.35, c.x0 + 1.1, 2.0, z);
   });
+  // Tom researches each business on the web with Exa: the official Exa logo (unmodified, with clear space)
+  // on a white panel next to his name sign, and on an Exa-blue banner above his window. See brand/exa-logo*.png.
+  const partnerTex = (w, h, { bg, logo, caption, color }) => {
+    const c = canvas(w, h), g = c.getContext("2d"), t = ctex(c);
+    const paint = (img) => {
+      g.clearRect(0, 0, w, h); g.fillStyle = bg; rr(g, 2, 2, w - 4, h - 4, 18); g.fill();
+      const lh = h * (caption ? 0.36 : 0.46), lw = img ? lh * (img.width / img.height) : 0, ly = caption ? h * 0.14 : (h - lh) / 2;
+      if (img) g.drawImage(img, (w - lw) / 2, ly, lw, lh);
+      if (caption) { g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `500 ${Math.round(h * 0.17)}px Inter, system-ui, sans-serif`; g.fillText(caption, w / 2, h * 0.76); }
+      t.needsUpdate = true;
+    };
+    paint(null);
+    const img = new Image(); img.onload = () => paint(img); img.src = new URL(logo, document.baseURI).href;
+    return t;
+  };
+  if (CAB.auditor) {
+    const c = CAB.auditor;
+    signPlane(partnerTex(384, 112, { bg: "rgba(255,255,255,.96)", logo: "/brand/exa-logo.png", caption: "web research", color: "#596070" }), 1.0, 0.35, c.x0 + 2.45, 2.0, c.s > 0 ? -5.48 : 3.02);
+    if (c.s > 0) signPlane(partnerTex(512, 136, { bg: "#1018EB", logo: "/brand/exa-logo-white.png" }), 1.85, 0.49, c.cx + 0.6, 2.72, -10.98, 0, false);
+  }
   signPlane(signTex("Meeting room", null, { w: 384, h: 96, bg: "rgba(255,255,255,.92)", color: "#596070", size: 40, weight: 600 }), 1.1, 0.28, 3.2, 2.0, 3.02);
   signPlane(signTex("Nap lounge", null, { w: 384, h: 96, bg: "rgba(255,255,255,.0)", color: "#b88566", size: 52, weight: 700 }), 2.0, 0.5, LOUNGE.cx, 0.006, 10.35, 0).rotation.set(-Math.PI / 2, 0, 0);
   signPlane(signTex(`${PEOPLE.founder.name} · ${PEOPLE.founder.role}`, null, { w: 512, h: 112, gradBg: true, color: "#ffffff", size: 46 }), 1.05, 0.23, -12, 2.0, -5.48);

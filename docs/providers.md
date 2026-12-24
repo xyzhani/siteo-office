@@ -6,6 +6,7 @@ Everything that talks to the outside world is a small adapter in `src/providers/
 |---|---|---|---|
 | LLM | `src/providers/llm/` | `LLM_PROVIDER` | `claude` |
 | Business search | `src/providers/search/` | `SEARCH_PROVIDER` | `osm`, `google`, `apify` (+ `demo`) |
+| Web research | `src/providers/research/` | `EXA_API_KEY` / `RESEARCH_PROVIDER` | `exa` (off by default) |
 | Email | `src/providers/email/` | `EMAIL_PROVIDER` | `test`, `smtp` |
 | Payments | `src/providers/payments/` | PayPal keys present? | `paypal`, `simulated` |
 
@@ -57,6 +58,27 @@ All return `[{ name, website, phone?, address?, email?, source, sourceId }]`.
 Shared settings: `MAX_BUSINESSES_PER_RUN` (default 12), `SHORTLIST_SIZE` (default 3).
 
 **Add one:** write `async function mine(niche, town, limit)` in `src/providers/search/index.js`, add it to `PROVIDERS`, set `SEARCH_PROVIDER=mine`. Use official APIs only.
+
+## Web research
+
+Optional. Tom looks up **other pages about each business** (directories, local news, association listings) and uses them to fill facts the business's own website leaves empty.
+
+```
+EXA_API_KEY=...            # turns it on (RESEARCH_PROVIDER defaults to exa when a key is set)
+RESEARCH_MAX_SOURCES=5     # pages per business
+```
+
+**Exa (built in).** One [`/search`](https://docs.exa.ai/reference/search) call per audited business, `type: "auto"`, with `highlights` (the few sentences on each page most relevant to the business) and the business's own domain in `excludeDomains`. Then one small AI call asks which empty fields those pages fill, and for the URL of the page each one came from.
+
+The answer is checked in code, not trusted (`acceptWebFacts` in `src/agents/tom.js`):
+
+- a field the website already filled is never replaced;
+- the cited URL must be one of the pages Exa returned;
+- the value (or each list item) must really appear in that page's text.
+
+What passes is merged into the facts with its source link (`lead.web.factSources`), shown in the project drawer, and checked by Snow Bell like any other fact. Off in demo mode. Exa bills per search; see their pricing.
+
+**Add one:** write `async function mine(query, { excludeDomains, limit, highlightQuery })` returning `[{ title, url, text }]` in `src/providers/research/index.js`, add it to `PROVIDERS`, set `RESEARCH_PROVIDER=mine`.
 
 ## Email
 

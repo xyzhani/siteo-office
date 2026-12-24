@@ -3,6 +3,7 @@
 import { settings, loadAgentInstructions } from "../config.js";
 import { fetchPage, siteSignals, visibleText } from "../util.js";
 import * as llm from "../providers/llm/index.js";
+import * as research from "../providers/research/index.js";
 
 async function pagespeed(url) {
   if (!settings.audit.usePagespeed || /localhost|127\.0\.0\.1|\.example\b/.test(url)) return null;
@@ -66,6 +67,39 @@ async function aiFacts(run, text, b, niche, key) {
   return out.facts || {};
 }
 
+// Facts from other pages about the business (Exa web research). Only fills fields the website left empty,
+// and only keeps a value that is really in the quoted text of the page it cites. Website facts always win.
+const squash = (v) => String(v).toLowerCase().replace(/[^\p{L}\p{N}@+]+/gu, " ").trim();
+export function acceptWebFacts(found, sources, mentions, facts) {
+  const out = {}, cite = {};
+  for (const [k, v] of Object.entries(found || {})) {
+    const have = facts[k];
+    if (v == null || (have != null && !(Array.isArray(have) && !have.length))) continue;
+    const m = mentions.find((x) => x.url === sources?.[k]);
+    if (!m) continue;
+    const page = squash(m.title + " " + m.text);
+    const keep = (x) => squash(x).length > 1 && page.includes(squash(x));
+    const val = Array.isArray(v) ? v.filter(keep) : keep(v) ? v : null;
+    if (val == null || (Array.isArray(val) && !val.length)) continue;
+    out[k] = val; cite[k] = m.url;
+  }
+  return { facts: out, sources: cite };
+}
+
+async function webFacts(run, lead, niche, facts, mentions, key) {
+  const empty = niche.facts.fields.filter((f) => !["name", "email"].includes(f.key) && (facts[f.key] == null || (Array.isArray(facts[f.key]) && !facts[f.key].length)));
+  if (!empty.length || !mentions.length) return { facts: {}, sources: {} };
+  const fields = empty.map((f) => `- ${f.key}${f.type === "list" ? " (list of strings)" : ""}: ${f.label}`).join("\n");
+  const pages = mentions.map((m, i) => `[${i + 1}] ${m.url}\n${m.title}\n"""${m.text}"""`).join("\n\n");
+  const out = await llm.json(run, {
+    key,
+    system: loadAgentInstructions("auditor") + "\n\nFields still empty after reading the website:\n" + fields,
+    prompt: `Business: ${lead.name} (${lead.town || "?"}), website ${lead.website}\n\nOther web pages that may mention it:\n\n${pages}\n\nFill a field only if a page clearly talks about THIS business and states the fact. Copy the words exactly as the page writes them. Return {"facts": {<field>: value}, "sources": {<field>: "<url of the page it came from>"}}. Leave out anything you are not sure of. Never invent.`,
+    maxTokens: 800,
+  });
+  return acceptWebFacts(out.facts, out.sources, mentions, facts);
+}
+
 export async function audit(run, niche, lead) {
   // fictional demo sites are served by this app: read them locally, whatever PUBLIC_URL says
   const url = lead.fictional ? `http://127.0.0.1:${settings.port}${new URL(lead.website).pathname}` : lead.website;
@@ -83,5 +117,18 @@ export async function audit(run, niche, lead) {
   }
   facts.email = facts.email || signals.emails[0] || lead.email || null;
   facts.name = lead.name;
-  return { ok: true, signals, pagespeed: psi, score: s.score, issues: s.issues, facts, sourceText: text.slice(0, 8000) };
+  // web research (Exa): other pages about this business, to fill gaps with cited facts
+  let web = null;
+  if (research.ready()) {
+    try {
+      const mentions = await research.findMentions({ name: lead.name, town: lead.town, website: page.finalUrl || lead.website });
+      web = { provider: research.providerName(), sources: mentions.map((m) => ({ title: m.title, url: m.url })), factSources: {} };
+      const wkey = `${lead.niche}/tom/${lead.slug || lead.id}/web`;
+      if (mentions.length && llm.available(wkey)) {
+        const w = await webFacts(run, lead, niche, facts, mentions, wkey);
+        Object.assign(facts, w.facts); web.factSources = w.sources;
+      }
+    } catch (e) { if (e instanceof llm.CostCapError) throw e; web = { provider: research.providerName(), error: e.message.slice(0, 160), sources: [], factSources: {} }; }
+  }
+  return { ok: true, signals, pagespeed: psi, score: s.score, issues: s.issues, facts, web, sourceText: text.slice(0, 8000) };
 }
