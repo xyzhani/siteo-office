@@ -1,6 +1,7 @@
 // Knight (developer): writes the concept's copy ONLY from Tom's facts, then fills the niche template.
 import { loadAgentInstructions, loadStudio } from "../config.js";
 import { render } from "../util.js";
+import { loadTheme, themeView, universalTemplate } from "../theme.js";
 import * as llm from "../providers/llm/index.js";
 
 const LIST_KEYS = (niche, f) => [...new Set([...(niche.facts?.fields || []).filter((x) => x.type === "list").map((x) => x.key), "hours", "extras", ...Object.keys(f || {}).filter((k) => Array.isArray(f[k]))])];
@@ -58,9 +59,14 @@ export async function build(run, niche, lead, { round, previous, issues }) {
 export function renderConcept(niche, lead, copy) {
   const studio = loadStudio();
   const f = lead.facts || {};
-  return render(niche.template, {
+  const theme = loadTheme(niche.dir);
+  // universal template + the niche's theme.json, unless the niche asks for its own template/index.html
+  const custom = theme.template === "custom" && niche.template;
+  const business = { ...f, ...Object.fromEntries(LIST_KEYS(niche, f).map((k) => [k, list(f[k])])), phoneHref: (f.phone || "").replace(/[^\d+]/g, "") };
+  return render(custom ? niche.template : universalTemplate(), {
+    theme: themeView(theme, niche, business, copy),
     // every list fact (hours, extras, routes, accreditations…) is normalised, with a show.<key> flag for templates
-    business: { ...f, ...Object.fromEntries(LIST_KEYS(niche, f).map((k) => [k, list(f[k])])), phoneHref: (f.phone || "").replace(/[^\d+]/g, "") },
+    business,
     copy,
     show: { services: (copy.services || []).length > 0, ...Object.fromEntries(LIST_KEYS(niche, f).filter((k) => k !== "services").map((k) => [k, list(f[k]).length > 0])) },
     studio: { name: studio.name, website: studio.website, colors: studio.colors || {} },

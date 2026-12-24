@@ -8,8 +8,7 @@ niches/
     search.json      what Misso searches for
     facts.json       what Tom extracts
     audit.json       how Tom scores weak sites
-    template/
-      index.html     Knight's concept design
+    theme.json       how the concept site looks (colours, font, icon, section titles)
     rules.md         what Snow Bell forbids
     emails.md        tone + templates for Nemo, Scrapper and Fluffy
 ```
@@ -76,7 +75,36 @@ The template always receives `business.<key>` for every field, plus `business.ph
 
 The score is the sum of triggered weights (max 100). Sites under `shortlistMinScore` are left alone ("already decent").
 
-## template/index.html
+## theme.json
+
+Every niche shares one well-built concept page, [`themes/universal.html`](../themes/universal.html): sticky header with a call button, hero, services, about, any extra lists, opening hours and contact with a map link, a closing call to action, and a call/email bar on phones. A niche only says how it should look:
+
+```json
+{
+  "layout": "classic",
+  "font": "sans",
+  "headingFont": "serif",
+  "icon": "tooth",
+  "kicker": "Dental practice",
+  "colors": { "brand": "#0f7c8c", "accent": "#9fe3dc", "ink": "#0f2a3a", "paper": "#f6fbfb", "card": "#ffffff" },
+  "labels": { "services": "Treatments", "about": "About the practice", "visit": "Visit the practice", "hours": "Opening hours", "contact": "Book or ask a question", "cta": "Time for a check-up?", "ctaSub": "Call the practice and we'll find a time that suits you." },
+  "lists": { "extras": "Good to know" }
+}
+```
+
+| Key | What it does |
+|---|---|
+| `font`, `headingFont` | `sans`, `serif`, `rounded` or `mono` (system fonts, nothing loaded from outside) |
+| `icon` | `sparkle`, `tooth`, `truck`, `ship`, `scissors`, `wrench`, `leaf`, `paw`, `heart`, `cup`, `utensils`, `dumbbell`, `home`, `scale`, `car`, `camera`, `briefcase`, `stethoscope`, `bolt` (in `src/theme.js`; add your own there) |
+| `colors` | Hex colours. Button text turns black or white automatically so it stays readable on `brand`. |
+| `labels` | Section titles and the closing call to action. |
+| `lists` | Titles for list facts from `facts.json` (other than `services` and `hours`). Each list fact that has items gets its own card; without a title here, the field's label is used. |
+
+Every key is optional; anything left out uses the defaults in `src/theme.js`. Change `themes/universal.html` and every niche gets the change.
+
+## Custom template (optional)
+
+Want a page no theme can give you (the logistics pack ships one with a 3D container yard)? Put it in `template/index.html` and set `"template": "custom"` in `theme.json`.
 
 Plain HTML with a tiny mustache-style syntax:
 
@@ -144,7 +172,7 @@ The unsubscribe line is added automatically; don't add your own.
 3. `facts.json`: change `services` to "Cuts, colour and treatments they list (only as written)" and add `{ "key": "stylists", "label": "Stylists named on the site", "type": "list" }`.
 4. `audit.json`: set `bookingWords` to `["book", "appointment", "booking"]`.
 5. `rules.md`: add salon-specific forbidden phrases (`best`, `award-winning`, `celebrity`, `guaranteed`, `organic`) and "No prices unless stated".
-6. `template/index.html`: change the emoji to ✂️, the "On the menu" heading to "Services", the colours, and add a stylists card: `{{#business.stylists}}<li>{{.}}</li>{{/business.stylists}}` inside a block guarded by your own check.
+6. `theme.json`: `"icon": "scissors"`, `"kicker": "Hair salon"`, your colours, `"labels": { "services": "Cuts & colour", "cta": "Fancy a new look?" }` and `"lists": { "stylists": "Our stylists" }`. The stylists card appears by itself.
 7. `emails.md`: adjust the tone.
 8. Restart and type `hair salons in <your town>`.
 

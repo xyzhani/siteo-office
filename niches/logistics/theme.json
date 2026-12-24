@@ -1,0 +1,18 @@
+{
+  "$comment": "How this niche's concept sites look. Used by the universal template (themes/universal.html). Set \"template\": \"custom\" to use template/index.html (the 3D container-yard version) instead.",
+  "layout": "classic",
+  "font": "sans",
+  "icon": "truck",
+  "kicker": "Freight & logistics",
+  "colors": { "brand": "#e8590c", "accent": "#ffc078", "ink": "#0b1d33", "paper": "#f5f7fa", "card": "#ffffff" },
+  "labels": {
+    "services": "What we move",
+    "about": "About us",
+    "visit": "Office & depot",
+    "hours": "Office hours",
+    "contact": "Get a quote",
+    "cta": "Moving freight soon?",
+    "ctaSub": "Tell us what, where and when."
+  },
+  "lists": { "routes": "Where we move freight", "accreditations": "Accreditations", "extras": "Good to know" }
+}

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node --watch-path=src --watch-path=server.js server.js",
     "start": "node server.js",
-    "test": "node --test test/demo-flow.test.js test/research.test.js",
+    "test": "node --test test/demo-flow.test.js test/research.test.js test/theme.test.js",
     "record-demo": "node scripts/record-demo.js"
   },
   "optionalDependencies": {

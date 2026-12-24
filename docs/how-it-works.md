@@ -51,7 +51,7 @@ Every AI step has a stable key (agent + business + round), so a replay returns e
 
 ### 3. Knight · Web Developer (`src/agents/knight.js`)
 - Writes the concept's words (headline, subheadline, about, services, call to action) **only from Tom's facts**.
-- Fills the niche's `template/index.html`. The concept always shows a banner: "Concept preview made by <your studio> … not the live site".
+- Fills the universal concept page (`themes/universal.html`) in the niche's look from `theme.json` (or the niche's own `template/index.html` if it asks for one). The concept always shows a banner: "Concept preview made by <your studio> … not the live site".
 - On a send-back, he fixes exactly the lines Snow Bell flagged.
 - **Office:** "Building a concept for …", then carries the folder to Snow Bell.
 

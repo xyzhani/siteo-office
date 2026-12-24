@@ -1,0 +1,19 @@
+{
+  "$comment": "How this niche's concept sites look. Used by the universal template (themes/universal.html). Icons: see src/theme.js.",
+  "layout": "classic",
+  "font": "sans",
+  "headingFont": "serif",
+  "icon": "tooth",
+  "kicker": "Dental practice",
+  "colors": { "brand": "#0f7c8c", "accent": "#9fe3dc", "ink": "#0f2a3a", "paper": "#f6fbfb", "card": "#ffffff" },
+  "labels": {
+    "services": "Treatments",
+    "about": "About the practice",
+    "visit": "Visit the practice",
+    "hours": "Opening hours",
+    "contact": "Book or ask a question",
+    "cta": "Time for a check-up?",
+    "ctaSub": "Call the practice and we'll find a time that suits you."
+  },
+  "lists": { "extras": "Good to know" }
+}

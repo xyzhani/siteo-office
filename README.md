@@ -57,15 +57,15 @@ You can see it in the office too: Tom's cabin carries the Exa sign, and his spee
 
 ## What the business owner gets
 
-A one-page concept of their own site, built only from details already on it, clearly marked as a concept preview. Two niche packs ship: **dental practices** and **freight & logistics firms** (the logistics template has a small three.js container-yard hero).
+A one-page concept of their own site, built only from details already on it, clearly marked as a concept preview. Every niche shares one universal, mobile-first page (`themes/universal.html`); a niche only sets its look in a small `theme.json` (colours, font, icon, section titles). Two niche packs ship: **dental practices** and **freight & logistics firms**.
 
 ![A generated concept site for a fictional dental practice](docs/img/concept-dental.png)
 
-![A generated concept site for a fictional freight forwarder, with a 3D container-yard hero](docs/img/concept-logistics.png)
+![A generated concept site for a fictional haulage firm](docs/img/concept-logistics.png)
 
 <p align="center"><img src="docs/img/concept-dental-scroll.gif" width="49%" alt="Scrolling through the dental concept"> <img src="docs/img/concept-logistics-scroll.gif" width="49%" alt="Scrolling through the logistics concept"></p>
 
-<sub>Every line on these pages comes from the business's own website. A new niche is a folder of text files and one HTML template ([niche packs](docs/niche-packs.md)).</sub>
+<sub>Every line on these pages comes from the business's own website. A new niche is a folder of small text files, no HTML needed ([niche packs](docs/niche-packs.md)).</sub>
 
 ## Getting paid with PayPal
 
